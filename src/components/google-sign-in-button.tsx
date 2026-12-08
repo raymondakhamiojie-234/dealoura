@@ -13,10 +13,17 @@ export function GoogleSignInButton({ text = 'Continue with Google' }: { text?: s
       setLoading(true)
       setError(null)
 
+      const params = new URLSearchParams(window.location.search)
+      const next = params.get('redirect') || params.get('next') || '/'
+      const callbackUrl = new URL('/auth/callback', window.location.origin)
+      if (next && next.startsWith('/') && !next.startsWith('//')) {
+        callbackUrl.searchParams.set('next', next)
+      }
+
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: `${window.location.origin}/auth/confirm`,
+          redirectTo: callbackUrl.toString(),
           queryParams: {
             access_type: 'offline',
             prompt: 'consent',
