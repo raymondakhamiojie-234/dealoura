@@ -22,13 +22,19 @@ export default async function SellerProfilePage(props: {
 }) {
   const params = await props.params
   const supabase = await createClient()
+  let username = params.username
+  try {
+    username = decodeURIComponent(params.username)
+  } catch {
+    /* keep raw value */
+  }
 
-  // 1. Fetch the seller profile by username
+  // 1. Fetch the seller profile by username (case-insensitive)
   const { data: seller } = await supabase
     .from('user_profiles')
-    .select('*')
-    .eq('username', params.username)
-    .single()
+    .select('id, username, full_name, avatar_url, role, created_at, is_verified, verification_level, is_trusted')
+    .ilike('username', username)
+    .maybeSingle()
 
   if (!seller) {
     notFound()

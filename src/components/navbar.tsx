@@ -142,7 +142,7 @@ export default function Navbar() {
         {/* Right Actions */}
         <div className="hidden md:flex items-center space-x-3">
           <Link
-            href="/sell"
+            href="/dashboard/seller/listings/new"
             className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-[#010b13] bg-white hover:bg-[#d2dde4] border border-[#d2dde4] rounded-xl transition shadow-xs"
           >
             <PlusCircle className="w-3.5 h-3.5 text-[#010b13]" />

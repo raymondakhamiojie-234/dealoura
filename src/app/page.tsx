@@ -1,5 +1,6 @@
 import { createClient } from '@/utils/supabase/server'
 import Link from 'next/link'
+import { normalizePlatform } from '@/utils/handle'
 import { 
   ShieldCheck, 
   Lock, 
@@ -43,14 +44,18 @@ export default async function Home(props: {
     .from('listings')
     .select(`
       *,
-      user_profiles:seller_id (username, is_verified, verification_level, is_trusted),
+      user_profiles:seller_id (id, username, is_verified, verification_level, is_trusted),
       listing_media (media_url, display_order)
     `)
     .neq('status', 'draft')
 
   // Apply filters
-  if (platform && platform !== 'All') {
-    query = query.eq('platform', platform)
+  const normalizedPlatform = normalizePlatform(platform)
+  if (normalizedPlatform) {
+    query = query.eq('platform', normalizedPlatform)
+  } else if (platform && platform !== 'All') {
+    // Unknown platform value: show nothing rather than echoing junk
+    query = query.eq('platform', '__none__')
   }
 
   if (monetized === 'true') {
@@ -228,7 +233,7 @@ export default async function Home(props: {
               </h2>
             </div>
             <div className="text-xs font-mono font-bold text-[#010b13] mt-2 md:mt-0 bg-white px-3.5 py-1.5 rounded-xl border border-[#d2dde4] shadow-xs">
-              {listings?.length || 0} assets ready for escrow
+              {listings?.length || 0} {(listings?.length || 0) === 1 ? 'asset' : 'assets'} ready for escrow
             </div>
           </div>
 
@@ -250,7 +255,7 @@ export default async function Home(props: {
                 </p>
                 <div className="mt-4 flex items-center justify-center gap-3">
                   <Link
-                    href="/"
+                    href="/#browse"
                     className="inline-flex items-center gap-1.5 bg-[#ebf1f5] hover:bg-[#d2dde4] text-[#010b13] text-xs font-bold px-4 py-2 rounded-xl transition border border-[#d2dde4]"
                   >
                     Reset Filters
@@ -444,45 +449,49 @@ export default async function Home(props: {
 
           <div className="space-y-4">
             
-            <div className="bg-white p-5 rounded-2xl border border-[#d2dde4] shadow-xs space-y-2">
-              <h3 className="text-sm font-bold text-[#010b13] flex items-center gap-2">
+            <details className="group bg-white p-5 rounded-2xl border border-[#d2dde4] shadow-xs">
+              <summary className="cursor-pointer list-none text-sm font-bold text-[#010b13] flex items-center gap-2 [&::-webkit-details-marker]:hidden">
                 <HelpCircle className="w-4 h-4 text-[#010b13] shrink-0" />
                 How does Dealoura protect buyers from fraud?
-              </h3>
-              <p className="text-xs text-[#526371] leading-relaxed pl-6">
+                <span aria-hidden="true" className="ml-auto text-[#526371] transition-transform group-open:rotate-45 text-lg leading-none">+</span>
+              </summary>
+              <p className="text-xs text-[#526371] leading-relaxed pl-6 pt-2">
                 When you make an offer, your funds are held in our segregated client trust account. The seller is not paid until you have gained primary owner access, removed former recovery credentials, bound your own 2FA security, and inspected the channel during your 7-day evaluation window.
               </p>
-            </div>
+            </details>
 
-            <div className="bg-white p-5 rounded-2xl border border-[#d2dde4] shadow-xs space-y-2">
-              <h3 className="text-sm font-bold text-[#010b13] flex items-center gap-2">
+            <details className="group bg-white p-5 rounded-2xl border border-[#d2dde4] shadow-xs">
+              <summary className="cursor-pointer list-none text-sm font-bold text-[#010b13] flex items-center gap-2 [&::-webkit-details-marker]:hidden">
                 <HelpCircle className="w-4 h-4 text-[#010b13] shrink-0" />
                 How does Dealoura protect sellers from chargebacks?
-              </h3>
-              <p className="text-xs text-[#526371] leading-relaxed pl-6">
+                <span aria-hidden="true" className="ml-auto text-[#526371] transition-transform group-open:rotate-45 text-lg leading-none">+</span>
+              </summary>
+              <p className="text-xs text-[#526371] leading-relaxed pl-6 pt-2">
                 You never hand over account credentials directly to the buyer until Dealoura confirms that 100% of the funds have cleared into our escrow vault. Payouts are made via irrevocable bank wires or ACH, eliminating fraudulent PayPal chargebacks and buyer payment reversals.
               </p>
-            </div>
+            </details>
 
-            <div className="bg-white p-5 rounded-2xl border border-[#d2dde4] shadow-xs space-y-2">
-              <h3 className="text-sm font-bold text-[#010b13] flex items-center gap-2">
+            <details className="group bg-white p-5 rounded-2xl border border-[#d2dde4] shadow-xs">
+              <summary className="cursor-pointer list-none text-sm font-bold text-[#010b13] flex items-center gap-2 [&::-webkit-details-marker]:hidden">
                 <HelpCircle className="w-4 h-4 text-[#010b13] shrink-0" />
                 What are Dealoura&apos;s escrow fees?
-              </h3>
-              <p className="text-xs text-[#526371] leading-relaxed pl-6">
+                <span aria-hidden="true" className="ml-auto text-[#526371] transition-transform group-open:rotate-45 text-lg leading-none">+</span>
+              </summary>
+              <p className="text-xs text-[#526371] leading-relaxed pl-6 pt-2">
                 Listing an account is 100% free. When a transaction successfully completes, a standard 5% escrow protection fee is transparently deducted from the seller payout to cover middleman inspection, credential verification, and dispute resolution guarantees.
               </p>
-            </div>
+            </details>
 
-            <div className="bg-white p-5 rounded-2xl border border-[#d2dde4] shadow-xs space-y-2">
-              <h3 className="text-sm font-bold text-[#010b13] flex items-center gap-2">
+            <details className="group bg-white p-5 rounded-2xl border border-[#d2dde4] shadow-xs">
+              <summary className="cursor-pointer list-none text-sm font-bold text-[#010b13] flex items-center gap-2 [&::-webkit-details-marker]:hidden">
                 <HelpCircle className="w-4 h-4 text-[#010b13] shrink-0" />
                 What happens during the 7-day evaluation period?
-              </h3>
-              <p className="text-xs text-[#526371] leading-relaxed pl-6">
+                <span aria-hidden="true" className="ml-auto text-[#526371] transition-transform group-open:rotate-45 text-lg leading-none">+</span>
+              </summary>
+              <p className="text-xs text-[#526371] leading-relaxed pl-6 pt-2">
                 After the credentials have been transferred under Dealoura supervision, the buyer has up to 7 days to verify analytics, subscriber activity, and monetization compliance. If any discrepancy or undisclosed strike is found, Dealoura holds funds in escrow until resolved or refunded.
               </p>
-            </div>
+            </details>
 
           </div>
 

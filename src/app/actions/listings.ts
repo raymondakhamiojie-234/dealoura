@@ -44,9 +44,10 @@ export async function createListing(formData: FormData) {
       .maybeSingle()
 
     if (!profile) {
-      await supabase.from('user_profiles').upsert({
+      await supabase.from('user_profiles').insert({
         id: user.id,
-        username: user.email ? user.email.split('@')[0] : 'user_' + user.id.slice(0, 6),
+        // Never derive a public handle from the email address
+        username: 'user_' + user.id.slice(0, 8),
         full_name: user.user_metadata?.full_name || '',
       })
     }

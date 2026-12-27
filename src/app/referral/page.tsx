@@ -181,26 +181,26 @@ export default async function ReferralPage() {
             Frequently Asked Questions
           </h3>
 
-          <div className="bg-white p-5 rounded-2xl border border-[#d2dde4] text-xs space-y-1.5 shadow-xs">
-            <h4 className="font-bold text-[#010b13]">How long do referral cookies last?</h4>
-            <p className="text-[#526371] leading-relaxed">
-              Referral cookies last 90 days. If someone clicks your link and registers within 90 days, their account is permanently linked to you as their referrer.
-            </p>
-          </div>
+          <details className="group bg-white p-5 rounded-2xl border border-[#d2dde4] text-xs shadow-xs">
+            <summary className="cursor-pointer list-none font-bold text-[#010b13] flex items-center [&::-webkit-details-marker]:hidden">How long do referral cookies last?
+              <span aria-hidden="true" className="ml-auto text-[#526371] transition-transform group-open:rotate-45 text-base leading-none">+</span>
+            </summary>
+            <p className="text-[#526371] leading-relaxed pt-1.5">Referral cookies last 90 days. If someone clicks your link and registers within 90 days, their account is permanently linked to you as their referrer.</p>
+          </details>
 
-          <div className="bg-white p-5 rounded-2xl border border-[#d2dde4] text-xs space-y-1.5 shadow-xs">
-            <h4 className="font-bold text-[#010b13]">How do I receive my commissions?</h4>
-            <p className="text-[#526371] leading-relaxed">
-              Commissions are disbursed directly by the Dealoura Escrow Desk via Bank Wire, ACH, USDT, or USDC once your referral&apos;s trade completes.
-            </p>
-          </div>
+          <details className="group bg-white p-5 rounded-2xl border border-[#d2dde4] text-xs shadow-xs">
+            <summary className="cursor-pointer list-none font-bold text-[#010b13] flex items-center [&::-webkit-details-marker]:hidden">How do I receive my commissions?
+              <span aria-hidden="true" className="ml-auto text-[#526371] transition-transform group-open:rotate-45 text-base leading-none">+</span>
+            </summary>
+            <p className="text-[#526371] leading-relaxed pt-1.5">Commissions are disbursed directly by the Dealoura Escrow Desk via Bank Wire, ACH, USDT, or USDC once your referral&apos;s trade completes.</p>
+          </details>
 
-          <div className="bg-white p-5 rounded-2xl border border-[#d2dde4] text-xs space-y-1.5 shadow-xs">
-            <h4 className="font-bold text-[#010b13]">Is there a limit on how much I can earn?</h4>
-            <p className="text-[#526371] leading-relaxed">
-              No limits. You earn 20% on every single completed escrow trade your referrals make.
-            </p>
-          </div>
+          <details className="group bg-white p-5 rounded-2xl border border-[#d2dde4] text-xs shadow-xs">
+            <summary className="cursor-pointer list-none font-bold text-[#010b13] flex items-center [&::-webkit-details-marker]:hidden">Is there a limit on how much I can earn?
+              <span aria-hidden="true" className="ml-auto text-[#526371] transition-transform group-open:rotate-45 text-base leading-none">+</span>
+            </summary>
+            <p className="text-[#526371] leading-relaxed pt-1.5">No limits. You earn 20% on every single completed escrow trade your referrals make.</p>
+          </details>
         </div>
 
       </div>

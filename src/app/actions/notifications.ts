@@ -42,17 +42,19 @@ export async function createNotification(
 
   // 2. Fetch user's profile to dispatch branded Resend email
   try {
-    const { data: profile } = await supabase
-      .from('user_profiles')
-      .select('email, username')
-      .eq('id', userId)
-      .single()
+    // email is not publicly readable; get_contact_email() only returns it to
+    // the user themselves, an admin, or someone they are dealing with.
+    const [{ data: profile }, { data: contactEmail }] = await Promise.all([
+      supabase.from('user_profiles').select('username').eq('id', userId).single(),
+      supabase.rpc('get_contact_email', { target: userId }),
+    ])
+    const recipientEmail = (contactEmail as string | null) || null
 
-    if (profile?.email) {
+    if (recipientEmail) {
       const emailHtml = customEmailHtml || wrapEmailLayout({
         title: `Dealoura: ${title}`,
         headline: title,
-        recipientName: profile.username || 'there',
+        recipientName: profile?.username || 'there',
         badgeText: type === 'offer' ? 'Offer Alert' : type === 'transaction' ? 'Escrow Update' : type === 'message' ? 'New Message' : 'Notification',
         badgeColor: type === 'offer' ? 'blue' : type === 'transaction' ? 'green' : 'amber',
         contentHtml: `<p>${message}</p>`,
@@ -62,7 +64,7 @@ export async function createNotification(
 
       // Send asynchronously without throwing
       await sendEmail({
-        to: profile.email,
+        to: recipientEmail,
         subject: `Dealoura: ${title}`,
         html: emailHtml
       })

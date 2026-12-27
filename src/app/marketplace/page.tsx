@@ -1,5 +1,6 @@
 import { createClient } from '@/utils/supabase/server'
 import Link from 'next/link'
+import { normalizePlatform } from '@/utils/handle'
 import { 
   ShieldCheck, 
   Sparkles, 
@@ -9,7 +10,7 @@ import { MarketplaceFilterBar } from '@/components/marketplace-filter-bar'
 import { ListingCard } from '@/components/listing-card'
 
 export const metadata = {
-  title: 'Browse Digital Assets & Verified Channels | Dealoura Marketplace',
+  title: 'Browse Digital Assets & Verified Channels',
   description: 'Explore verified YouTube channels, TikTok accounts, Instagram pages, Facebook communities, Twitter / X accounts, and Discord servers available for secure escrow purchase.',
 }
 
@@ -33,14 +34,18 @@ export default async function MarketplacePage(props: {
     .from('listings')
     .select(`
       *,
-      user_profiles:seller_id (username, is_verified, verification_level, is_trusted),
+      user_profiles:seller_id (id, username, is_verified, verification_level, is_trusted),
       listing_media (media_url, display_order)
     `)
     .neq('status', 'draft')
 
   // Apply filters
-  if (platform && platform !== 'All') {
-    query = query.eq('platform', platform)
+  const normalizedPlatform = normalizePlatform(platform)
+  if (normalizedPlatform) {
+    query = query.eq('platform', normalizedPlatform)
+  } else if (platform && platform !== 'All') {
+    // Unknown platform value: show nothing rather than echoing junk
+    query = query.eq('platform', '__none__')
   }
 
   if (monetized === 'true') {

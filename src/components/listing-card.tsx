@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Sparkles, ShieldCheck, Star, CheckCircle2 } from 'lucide-react'
 import { ListingImage } from './listing-image'
+import { publicHandle } from '@/utils/handle'
 
 export interface ListingItem {
   id: string
@@ -13,6 +14,7 @@ export interface ListingItem {
   status?: string
   account_handle?: string
   user_profiles?: {
+    id?: string
     username?: string
     is_verified?: boolean
     is_trusted?: boolean
@@ -107,11 +109,11 @@ export function ListingCard({ listing }: ListingCardProps) {
         <div className="p-4 flex flex-col flex-grow">
           
           {/* Audience Metric & Seller Handle */}
-          <div className="flex items-center justify-between text-[11px] text-[#526371] font-medium mb-1.5">
-            <span className="font-semibold text-[#010b13]">{followersText || listing.niche || 'Audience'}</span>
+          <div className="flex items-center justify-between gap-2 min-w-0 text-[11px] text-[#526371] font-medium mb-1.5">
+            <span className="font-semibold text-[#010b13] truncate">{followersText || listing.niche || 'Audience'}</span>
             {listing.user_profiles?.username && (
-              <span className="text-[#526371] truncate max-w-[120px] font-mono flex items-center gap-1">
-                <span>@{listing.user_profiles.username}</span>
+              <span className="text-[#526371] max-w-[55%] font-mono flex items-center gap-1 min-w-0">
+                <span className="truncate">@{publicHandle(listing.user_profiles.username, listing.user_profiles.id)}</span>
                 {listing.user_profiles?.is_trusted || (listing.user_profiles?.verification_level && listing.user_profiles.verification_level >= 3) ? (
                   <span title="Level 3 Trusted Partner">
                     <Star className="w-2.5 h-2.5 fill-current text-amber-500 shrink-0" />
@@ -139,7 +141,7 @@ export function ListingCard({ listing }: ListingCardProps) {
                 ${Number(listing.price).toLocaleString()}
               </span>
             </div>
-            <span className={`text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded ${
+            <span className={`text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded whitespace-nowrap shrink-0 ${
               isSold
                 ? 'bg-rose-50 text-rose-600 border border-rose-200'
                 : 'bg-[#ebf1f5] text-[#010b13] border border-[#d2dde4]'

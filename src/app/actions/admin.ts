@@ -106,12 +106,8 @@ export async function sendTestEmailAction(targetEmail?: string) {
     
     let recipient = targetEmail?.trim()
     if (!recipient) {
-      const { data: profile } = await supabase
-        .from('user_profiles')
-        .select('email')
-        .eq('id', user.id)
-        .single()
-      recipient = profile?.email || user.email
+      const { data: profileEmail } = await supabase.rpc('get_contact_email', { target: user.id })
+      recipient = (profileEmail as string | null) || user.email
     }
 
     if (!recipient) {

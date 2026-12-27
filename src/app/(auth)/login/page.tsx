@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useState } from 'react'
+import { Suspense, useState, type FormEvent } from 'react'
 import { login } from '@/app/actions/auth'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
@@ -14,7 +14,10 @@ function LoginForm() {
   const searchParams = useSearchParams()
   const redirectUrl = searchParams.get('redirect') || searchParams.get('next') || '/'
 
-  async function handleSubmit(formData: FormData) {
+  // onSubmit (not form action) so React does not wipe the fields when there is an error.
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const formData = new FormData(e.currentTarget)
     setLoading(true)
     setError(null)
     const result = await login(formData)
@@ -59,9 +62,9 @@ function LoginForm() {
           <div className="border-t border-[#d2dde4] w-full" />
         </div>
         
-        <form action={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <div className="rounded-xl bg-red-50 p-3.5 text-xs text-red-700 border border-red-200">
+            <div role="alert" aria-live="assertive" className="rounded-xl bg-red-50 p-3.5 text-xs text-red-700 border border-red-200">
               {error}
             </div>
           )}
@@ -117,6 +120,7 @@ function LoginForm() {
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-[#526371] hover:text-[#010b13] p-1"
                 title={showPassword ? 'Hide password' : 'Show password'}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>

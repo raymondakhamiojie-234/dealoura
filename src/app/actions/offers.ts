@@ -23,7 +23,7 @@ export async function makeOffer(formData: FormData) {
       seller_id,
       title,
       status,
-      seller:seller_id (username, email)
+      seller:seller_id (username)
     `)
     .eq('id', listing_id)
     .single()

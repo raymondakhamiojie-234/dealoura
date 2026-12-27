@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter, useSearchParams } from 'next/navigation'
-import { useState, useTransition, useCallback } from 'react'
+import { useState, useTransition, useCallback, useRef, useEffect } from 'react'
 import { 
   Search, 
   X, 
@@ -47,7 +47,12 @@ export function MarketplaceFilterBar({ basePath = '/marketplace', targetId = 'br
 
   // Current filter states from URL
   const currentQ = searchParams.get('q') || ''
-  const currentPlatform = searchParams.get('platform') || 'All'
+  const urlPlatform = searchParams.get('platform') || 'All'
+  // Optimistic platform selection so the chip highlights immediately
+  // Remembered together with the URL it was chosen on; once the URL changes it no longer applies.
+  const [pendingPlatform, setPendingPlatformState] = useState<{ value: string; fromUrl: string } | null>(null)
+  const currentPlatform =
+    pendingPlatform && pendingPlatform.fromUrl === searchParams.toString() ? pendingPlatform.value : urlPlatform
   const currentMinFollowers = searchParams.get('min_followers') || ''
   const currentMinPrice = searchParams.get('min_price') || ''
   const currentMaxPrice = searchParams.get('max_price') || ''
@@ -58,10 +63,20 @@ export function MarketplaceFilterBar({ basePath = '/marketplace', targetId = 'br
   const [minPriceInput, setMinPriceInput] = useState(currentMinPrice)
   const [maxPriceInput, setMaxPriceInput] = useState(currentMaxPrice)
 
+  // Always build from the latest params, so rapid clicks don't use a stale URL
+  const latestParams = useRef(searchParams.toString())
+  useEffect(() => {
+    latestParams.current = searchParams.toString()
+  }, [searchParams])
+  const setPendingPlatform = useCallback(
+    (value: string) => setPendingPlatformState({ value, fromUrl: searchParams.toString() }),
+    [searchParams]
+  )
+
   // Helper to push updated search parameters to the URL
   const updateFilters = useCallback(
     (updates: Record<string, string | null>) => {
-      const params = new URLSearchParams(searchParams.toString())
+      const params = new URLSearchParams(latestParams.current)
 
       Object.entries(updates).forEach(([key, value]) => {
         if (value === null || value === '' || value === 'All') {
@@ -71,12 +86,14 @@ export function MarketplaceFilterBar({ basePath = '/marketplace', targetId = 'br
         }
       })
 
+      latestParams.current = params.toString()
+      if ('platform' in updates) setPendingPlatform(updates.platform || 'All')
       const targetHash = targetId ? `#${targetId}` : ''
       startTransition(() => {
         router.push(`${basePath}?${params.toString()}${targetHash}`, { scroll: false })
       })
     },
-    [router, searchParams, basePath, targetId]
+    [router, basePath, targetId, setPendingPlatform]
   )
 
   const handleSearchSubmit = (e: React.FormEvent) => {
@@ -96,6 +113,8 @@ export function MarketplaceFilterBar({ basePath = '/marketplace', targetId = 'br
     setSearchTerm('')
     setMinPriceInput('')
     setMaxPriceInput('')
+    latestParams.current = ''
+    setPendingPlatform('All')
     const targetHash = targetId ? `#${targetId}` : ''
     startTransition(() => {
       router.push(`${basePath}${targetHash}`, { scroll: false })
@@ -113,7 +132,7 @@ export function MarketplaceFilterBar({ basePath = '/marketplace', targetId = 'br
   )
 
   return (
-    <div id={targetId} className="space-y-4 mb-8">
+    <div id={targetId} className={`space-y-4 mb-8 transition-opacity ${isPending ? 'opacity-70' : ''}`} aria-busy={isPending}>
       {/* Search & Main Controls Card */}
       <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#d2dde4] shadow-xs">
         <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
@@ -121,8 +140,10 @@ export function MarketplaceFilterBar({ basePath = '/marketplace', targetId = 'br
           {/* Search Input */}
           <form onSubmit={handleSearchSubmit} className="relative flex-1">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#526371]" />
+            <label htmlFor={`${targetId}-search`} className="sr-only">Search listings</label>
             <input
-              type="text"
+              id={`${targetId}-search`}
+              type="search"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search by asset title, platform, niche, handle (e.g. Forex, Gaming, Tech)..."
@@ -137,6 +158,7 @@ export function MarketplaceFilterBar({ basePath = '/marketplace', targetId = 'br
                 }}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-[#526371] hover:text-[#010b13] p-0.5"
                 title="Clear search"
+                aria-label="Clear search"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -301,7 +323,7 @@ export function MarketplaceFilterBar({ basePath = '/marketplace', targetId = 'br
             {currentQ && (
               <span className="inline-flex items-center gap-1 text-[11px] font-medium bg-[#ebf1f5] text-[#010b13] border border-[#d2dde4] px-2 py-0.5 rounded-md">
                 Search: &ldquo;{currentQ}&rdquo;
-                <button type="button" onClick={() => { setSearchTerm(''); updateFilters({ q: null }) }}>
+                <button type="button" aria-label="Remove search filter" onClick={() => { setSearchTerm(''); updateFilters({ q: null }) }}>
                   <X className="w-3 h-3 hover:text-black" />
                 </button>
               </span>
@@ -310,7 +332,7 @@ export function MarketplaceFilterBar({ basePath = '/marketplace', targetId = 'br
             {currentPlatform && currentPlatform !== 'All' && (
               <span className="inline-flex items-center gap-1 text-[11px] font-medium bg-[#ebf1f5] text-[#010b13] border border-[#d2dde4] px-2 py-0.5 rounded-md">
                 Platform: {currentPlatform}
-                <button type="button" onClick={() => updateFilters({ platform: null })}>
+                <button type="button" aria-label="Remove platform filter" onClick={() => updateFilters({ platform: null })}>
                   <X className="w-3 h-3 hover:text-black" />
                 </button>
               </span>
@@ -319,7 +341,7 @@ export function MarketplaceFilterBar({ basePath = '/marketplace', targetId = 'br
             {currentMinFollowers && (
               <span className="inline-flex items-center gap-1 text-[11px] font-medium bg-[#ebf1f5] text-[#010b13] border border-[#d2dde4] px-2 py-0.5 rounded-md">
                 Min Followers: {Number(currentMinFollowers).toLocaleString()}+
-                <button type="button" onClick={() => updateFilters({ min_followers: null })}>
+                <button type="button" aria-label="Remove follower filter" onClick={() => updateFilters({ min_followers: null })}>
                   <X className="w-3 h-3 hover:text-black" />
                 </button>
               </span>
@@ -328,7 +350,16 @@ export function MarketplaceFilterBar({ basePath = '/marketplace', targetId = 'br
             {(currentMinPrice || currentMaxPrice) && (
               <span className="inline-flex items-center gap-1 text-[11px] font-medium bg-[#ebf1f5] text-[#010b13] border border-[#d2dde4] px-2 py-0.5 rounded-md">
                 Price: ${currentMinPrice || '0'} - ${currentMaxPrice || '∞'}
-                <button type="button" onClick={() => { setMinPriceInput(''); setMaxPriceInput(''); updateFilters({ min_price: null, max_price: null }) }}>
+                <button type="button" aria-label="Remove price filter" onClick={() => { setMinPriceInput(''); setMaxPriceInput(''); updateFilters({ min_price: null, max_price: null }) }}>
+                  <X className="w-3 h-3 hover:text-black" />
+                </button>
+              </span>
+            )}
+
+            {currentSort && currentSort !== 'newest' && (
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium bg-[#ebf1f5] text-[#010b13] border border-[#d2dde4] px-2 py-0.5 rounded-md">
+                Sort: {currentSort === 'price_asc' ? 'Price: Low to High' : currentSort === 'price_desc' ? 'Price: High to Low' : currentSort === 'followers' ? 'Most Followers' : currentSort}
+                <button type="button" aria-label="Remove sort" onClick={() => updateFilters({ sort: null })}>
                   <X className="w-3 h-3 hover:text-black" />
                 </button>
               </span>
@@ -337,7 +368,7 @@ export function MarketplaceFilterBar({ basePath = '/marketplace', targetId = 'br
             {currentMonetized && (
               <span className="inline-flex items-center gap-1 text-[11px] font-medium bg-[#010b13] text-[#ebf1f5] px-2 py-0.5 rounded-md">
                 Monetized Only
-                <button type="button" onClick={() => updateFilters({ monetized: null })}>
+                <button type="button" aria-label="Remove monetized filter" onClick={() => updateFilters({ monetized: null })}>
                   <X className="w-3 h-3 text-[#ebf1f5] hover:text-white" />
                 </button>
               </span>

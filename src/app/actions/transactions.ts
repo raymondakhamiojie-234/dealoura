@@ -194,7 +194,7 @@ export async function processMockPayment(transactionId: string) {
     .select(`
       *,
       listings(title),
-      seller:seller_id(email, username),
+      seller:seller_id(username),
       buyer:buyer_id(username)
     `)
     .eq('id', transactionId)
@@ -391,8 +391,8 @@ export async function adminConfirmEscrowDeposit(transactionId: string) {
     .select(`
       *,
       listings(title),
-      buyer:buyer_id(username, email),
-      seller:seller_id(username, email)
+      buyer:buyer_id(username),
+      seller:seller_id(username)
     `)
     .eq('id', transactionId)
     .single()
@@ -557,8 +557,8 @@ export async function updateTransactionState(transactionId: string, newState: st
     .select(`
       *,
       listings(title, platform),
-      buyer:buyer_id(email, username),
-      seller:seller_id(email, username)
+      buyer:buyer_id(username),
+      seller:seller_id(username)
     `)
     .eq('id', transactionId)
     .single()

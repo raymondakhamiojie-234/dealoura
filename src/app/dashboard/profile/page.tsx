@@ -20,7 +20,7 @@ export default async function ProfilePage() {
   // Fetch the profile
   const { data: profile } = await supabase
     .from('user_profiles')
-    .select('*')
+    .select('id, username, full_name, avatar_url, role, created_at, updated_at, is_verified, verification_level, is_trusted')
     .eq('id', user.id)
     .single()
 

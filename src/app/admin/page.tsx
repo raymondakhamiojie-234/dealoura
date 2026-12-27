@@ -47,7 +47,7 @@ export default async function AdminDashboardPage() {
 
     supabase
       .from('user_profiles')
-      .select('*', { count: 'exact', head: true }),
+      .select('id', { count: 'exact', head: true }),
   ])
 
   // 2. Fetch Recent Escrow Transactions

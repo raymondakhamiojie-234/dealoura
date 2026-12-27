@@ -47,7 +47,7 @@ export default async function AdminVerificationsPage(props: {
     .from('verifications')
     .select(`
       *,
-      user_profiles:user_id (id, username, full_name, email, verification_level, is_verified, is_trusted)
+      user_profiles:user_id (id, username, full_name, verification_level, is_verified, is_trusted)
     `)
     .order('created_at', { ascending: false })
 

@@ -3,6 +3,7 @@ import { buyListingNow } from '@/app/actions/transactions'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import ListingGallery from './ListingGallery'
+import { publicHandle, sellerPath, displayAccountHandle } from '@/utils/handle'
 import { 
   ShieldCheck, 
   Users, 
@@ -28,7 +29,7 @@ export async function generateMetadata(props: { params: Promise<{ id: string }> 
   }
 
   return {
-    title: `${listing.title} — ${listing.platform || 'Digital Asset'} for $${listing.price} | Dealoura Escrow`,
+    title: `${listing.title} — ${listing.platform || 'Digital Asset'} for $${Number(listing.price).toLocaleString('en-US')}`,
     description: listing.description?.slice(0, 160) || 'Verified digital asset with guaranteed escrow protection on Dealoura.',
   }
 }
@@ -193,7 +194,7 @@ export default async function ListingDetailsPage(props: { params: Promise<{ id: 
 
                 {listing.account_handle && (
                   <p className="text-xs font-mono text-[#526371] mt-1.5">
-                    Handle: <span className="text-[#010b13] font-semibold">{listing.account_handle}</span>
+                    Handle: <span className="text-[#010b13] font-semibold break-all">{displayAccountHandle(listing.account_handle)}</span>
                   </p>
                 )}
               </div>
@@ -299,21 +300,27 @@ export default async function ListingDetailsPage(props: { params: Promise<{ id: 
                   const sellerProf = listing.user_profiles as any
                   const isTrusted = Boolean(sellerProf?.is_trusted || (sellerProf?.verification_level && sellerProf.verification_level >= 3))
                   const isVerified = Boolean(sellerProf?.is_verified || (sellerProf?.verification_level && sellerProf.verification_level >= 2) || isTrusted)
+                  const handle = publicHandle(sellerProf?.username, sellerProf?.id)
+                  const storeHref = sellerPath(sellerProf?.username)
 
                   return (
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-3">
                         <div className="h-10 w-10 rounded-full bg-[#010b13] text-[#ebf1f5] flex items-center justify-center font-bold text-base">
-                          {listing.user_profiles?.username?.[0]?.toUpperCase() || '?'}
+                          {handle[0]?.toUpperCase() || '?'}
                         </div>
                         <div>
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <Link
-                              href={`/seller/${listing.user_profiles?.username}`}
-                              className="font-bold text-sm text-[#010b13] hover:underline transition"
-                            >
-                              @{listing.user_profiles?.username || 'seller'}
-                            </Link>
+                            {storeHref ? (
+                              <Link
+                                href={storeHref}
+                                className="font-bold text-sm text-[#010b13] hover:underline transition"
+                              >
+                                @{handle}
+                              </Link>
+                            ) : (
+                              <span className="font-bold text-sm text-[#010b13]">@{handle}</span>
+                            )}
                             {isTrusted ? (
                               <span className="text-[9px] font-mono font-bold uppercase bg-amber-400 text-[#010b13] px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-2xs">
                                 <Star className="w-2.5 h-2.5 fill-current" />
@@ -331,12 +338,14 @@ export default async function ListingDetailsPage(props: { params: Promise<{ id: 
                           </p>
                         </div>
                       </div>
-                      <Link
-                        href={`/seller/${listing.user_profiles?.username}`}
-                        className="text-xs font-bold text-[#010b13] hover:underline shrink-0"
-                      >
-                        View Store &rarr;
-                      </Link>
+                      {storeHref && (
+                        <Link
+                          href={storeHref}
+                          className="text-xs font-bold text-[#010b13] hover:underline shrink-0"
+                        >
+                          View Store &rarr;
+                        </Link>
+                      )}
                     </div>
                   )
                 })()}

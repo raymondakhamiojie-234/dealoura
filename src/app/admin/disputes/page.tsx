@@ -51,10 +51,10 @@ export default async function AdminDisputesPage(props: {
         payout_status,
         created_at,
         listings (id, title, platform, price),
-        buyer:buyer_id (id, username, email),
-        seller:seller_id (id, username, email)
+        buyer:buyer_id (id, username),
+        seller:seller_id (id, username)
       ),
-      opener:opened_by (id, username, email)
+      opener:opened_by (id, username)
     `)
     .order('created_at', { ascending: false })
 
